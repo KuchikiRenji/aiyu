@@ -29,20 +29,18 @@ then
         if ! command -v whisper-ctranslate2  2>/dev/null 1>&2;
 		then
             echo "whisper-ctranslate2 is not installed on your system.  Install it: pip install -U whisper-ctranslate2" >&2;
-            echo "o-whis is disabled" >&2;
+			echo "if it's your first time whisper is going to install a medium sized model (2.85 GB)"
+            echo "a2t is disabled" >&2;
 		elif ! command -v gum --version 2>/dev/null 1>&2;
 	    then
             echo " gum is not installed on your system. Install it: https://github.com/charmbracelet/gum#installation and re-try" >&2;
         else
 		    if ! type a2t-whisp 2>/dev/null 1>&2;
-            then
-						
-				echo '{{ Bold "[*] session: '$session' " }}' | gum format -t template >&2;
-				
+            then						
 		        a2t-whisp ()
                 {
 
-                set -euo pipefail;
+				echo '{{ Bold "[*] session: '$session' " }}' | gum format -t template >&2;
 
                 echo '{{ Bold "[!] whisper subtitles started" }}' | gum format -t template >&2;
 
@@ -76,7 +74,7 @@ then
 			    gum style "INPUT audio located at: $input" "INput audio language: auto" "OUTPUT text saved at $output" "OUTput language: auto" "SESSION: $session" --foreground 15 --border-foreground 50 --border rounded --width="$(($COLUMNS -4))" --italic --margin "1 1" --padding "0 1";
 
                 gum spin -s points --show-output --spinner.foreground="50" --title.bold --spinner.margin="0 1" --title "using Whisper for subtitles creation... this can take a short while" --\
-                whisper-ctranslate2 $input --output_format $formatsub --model $model --task transcribe --compute_type int8 --output_dir /dev/shm/ ;
+                whisper-ctranslate2 $input --output_format $formatsub --task transcribe --compute_type int8 --output_dir /dev/shm/ ;
                 #choose best model
                 echo '{{ Bold "[t] completed in '$((SECONDS-start))' seconds" }}' | gum format -t template >&2;
 
@@ -98,7 +96,7 @@ then
 				echo '{{ Bold "[?] What now?  press ESC to exit." }}' | gum format -t template >&2;
 				echo ' ' >&2;
 
-				CHOICE=$(gum choose --item.foreground 250 "edit function sourcecode" "edit output text in glow" "play input audio" "help" "contribute to aiyu"gum choose --item.foreground 250 "edit function sourcecode" "edit output text in glow" "play input audio" "help" "contribute to aiyu");
+				CHOICE=$(gum choose --item.foreground 250 "edit function sourcecode" "edit output text in glow" "play input audio" "help" "contribute to aiyu");
 				[[ "$CHOICE" == "edit function sourcecode" ]] && $EDITOR $(gum filter --value="a2t" --height=9);
 				[[ "$CHOICE" == "edit output text in glow" ]] && cp $textw "${textw::-4}.md" && glow "/dev/shm/";
 				[[ "$CHOICE" == "play input audio" ]] && ffplay -nodisp -autoexit -loglevel fatal $input;
@@ -108,11 +106,9 @@ then
 		        }
 
 		    else
-                echo "a2t-whisp is set on the system. To use it: o-a2t \"input.mp3\" \"output.mp3\" " >&2;
+                echo "a2t is set on the system. To use it: a2t \"input.mp3\" \"output.mp3\" " >&2;
             fi
         fi
-
-
 
 		a2t-whisp "$1" "$2";
 
